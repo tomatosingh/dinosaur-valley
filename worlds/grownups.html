@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<title>For grown-ups</title>
+<style>
+@font-face{font-family:Andika;src:url(../andika-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:Andika;src:url(../andika-700.woff2) format('woff2');font-weight:700}
+@font-face{font-family:Grandstander;src:url(../grandstander-800.woff2) format('woff2');font-weight:800}
+:root{--ink:#1d1a4a;--paper:#fffaf0;--card:#f3ead8;--dino:#5bb85d;--space:#4b3fb0;--home:#ff8f5e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 19px/1.55 Andika,sans-serif;padding:calc(env(safe-area-inset-top) + 12px) 18px calc(env(safe-area-inset-bottom) + 40px)}
+main{max-width:640px;margin:0 auto}
+#back{display:inline-flex;align-items:center;gap:6px;border:0;background:var(--card);color:var(--ink);border-radius:24px;min-height:48px;padding:0 18px 0 12px;font:700 18px Andika,sans-serif;text-decoration:none}
+#back svg{width:24px;height:24px}
+h1{font:800 34px/1.1 Grandstander,sans-serif;margin:22px 0 6px}
+.lead{margin:0 0 22px}
+h2{font:800 25px/1.15 Grandstander,sans-serif;margin:34px 0 10px;display:flex;align-items:center;gap:12px}
+h2 i{width:16px;height:16px;border-radius:50%;flex:none}
+details{background:var(--card);border-radius:20px;margin:10px 0;padding:0 18px}
+summary{list-style:none;cursor:pointer;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:700}
+summary::-webkit-details-marker{display:none}
+summary small{font-weight:400;opacity:.65;margin-right:8px}
+summary::after{content:'';width:12px;height:12px;border-right:3px solid currentColor;border-bottom:3px solid currentColor;rotate:45deg;translate:0 -3px;transition:rotate .2s;flex:none}
+details[open] summary::after{rotate:225deg;translate:0 3px}
+.in{padding:0 0 16px}
+.in p{margin:4px 0 8px}
+.in ul{margin:0 0 10px;padding-left:22px}
+.try{background:var(--paper);border-radius:14px;padding:10px 14px}
+.try b{display:block;font-size:16px;opacity:.7}
+.how{margin-top:38px;border-top:3px solid #1d1a4a14;padding-top:8px}
+.how li{margin:6px 0}
+a{color:inherit}
+:focus-visible{outline:3px solid #2f8fe0;outline-offset:3px}
+</style></head>
+<body><main>
+<a id="back" href="index.html"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M30 10L16 24l14 14"/></svg>Back</a>
+<h1>Talk about it</h1>
+<p class="lead">Children remember more when a grown-up talks with them about what they found. After a chapter, try one question and one idea. There are no right answers to look for: let your child do the telling.</p>
+
+<div id="worlds"></div>
+
+<section class="how">
+<h2>How it is designed</h2>
+<ul>
+<li>Each world is a story with one question running through it. Children find the answer by doing what the characters do: digging, building, feeding, fixing.</li>
+<li>Before some answers, Pip asks your child to guess. Guessing first makes children curious, and curious children remember more.</li>
+<li>On a later day, Pip asks one of those questions again. Coming back to an idea after a gap helps it stick.</li>
+<li>Every fact is checked. Where scientists are not sure, the story says so.</li>
+<li>No adverts, no tracking, nothing to buy inside a world. Pip never looks sad when your child stays away.</li>
+</ul>
+</section>
+</main>
+<script>
+const W=[
+['Dinosaurs','dino',[
+['The little egg',['What did Pip eat first?','Which other animals come out of eggs?'],'At breakfast, look at an egg together. Find the shell, the white and the yolk.'],
+['Finding Mama',['How did we work out whose bones they were?','Can you feel your own ribs?'],'Feel each other\'s bones: wrists, knees, ribs. Which parts are hard, and which are soft?'],
+['The long neck',['Why is a long neck useful for Alamosaurus?','Do you chew your food? Why?'],'In a park, walk about thirty big grown-up steps. Alamosaurus was roughly that long.'],
+['Three horns',['How many horns did Triceratops have, and where were they?','Why might an animal need horns?'],'Hunt for things that come in threes around the house.'],
+['Giant wings',['Was Quetzalcoatlus a dinosaur? What was it?','What else can fly?'],'Lie down head to toe with the family. About six grown-ups in a row is as wide as its wings.'],
+['The big teeth',['How did we know T. rex ate meat?','Which of your teeth are for biting, and which are for chewing?'],'Look at your teeth in a mirror together. Find the pointy ones and the flat ones.'],
+['The spiky friend',['What do you think the tail club was for?','How does armour keep an animal safe?'],'Find something hard and something soft at home. Which would protect you better?'],
+['Colours and voices',['Why don\'t we know what colour most dinosaurs were?','Which dinosaur had the lowest voice? Why?'],'Make the lowest sound and the highest sound you can. Big animals often have low voices.'],
+['Good night, valley',['What is lava?','Who did you meet in the valley? Who was your favourite?'],'Draw the valley together, with everyone you met in it.']]],
+['Space','space',[
+['A song on the radio',['Why can\'t we hear sounds in space?','How did Pip hear the song?'],'Turn the dial on a radio, or move between stations, and listen for the crackle between them.'],
+['Blast off!',['What does the engine do? And the fins?','How long did it take to reach space?'],'Blow up a balloon and let it go. Air rushes out one way, and the balloon shoots the other way, like a rocket.'],
+['Is it the Moon?',['Why do footprints last so long on the Moon?','Why can you jump higher there?'],'Jump as high as you can. On the Moon you would go about six times higher.'],
+['Planet detectives',['Which planet is the biggest? Which is the hottest?','Would Saturn sink, or float?'],'Say the eight planets in order together, from the Sun outwards.'],
+['Dot\'s treasure hunt',['Why does Dot need sunshine?','What colour is the sunset on Mars?'],'Watch a sunset together and name the colours. Then imagine it blue.'],
+['The floating house',['Why does everything float on the space station?','How do astronauts eat their lunch?'],'Eat a snack and imagine every crumb floating away. How would you catch them?'],
+['Learning the song',['How did sailors use the stars?','Which animal did the stars make?'],'On a clear night, look for bright stars together, away from street lights.'],
+['Who is sending it?',['What is Voyager, and what does it carry?','If you could send one sound into space, what would it be?'],'Record a hello message together on a phone, like the golden record.']]],
+['Pip\'s home','home',[
+['A few minutes a day',['What did Pip want today?','How did the friend in the story feel? What would you have done?'],'Nothing is lost if your child doesn\'t visit. Pip is always happy to see them, and never gets sick or sad from being left.']]]];
+const $=document.getElementById('worlds');
+$.innerHTML=W.map(([n,k,cs])=>`<h2><i style="background:var(--${k})"></i>${n}</h2>`+cs.map(([t,q,tr],i)=>`<details><summary><span>${k==='home'?'':`<small>Chapter ${i+1}</small>`}${t}</span></summary><div class="in"><p>Ask</p><ul>${q.map(x=>`<li>${x}</li>`).join('')}</ul><p class="try"><b>Try at home</b>${tr}</p></div></details>`).join('')).join('');
+</script>
+</body></html>
