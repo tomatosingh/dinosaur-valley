@@ -311,6 +311,8 @@ SC.home={music:null,
    if(a.k==='refuse'){p.lk=-.25;if(a.t<dt*1.5){p.dir*=-1}}
    if(a.k==='stretch'){p.rot=p.dir*sin(Math.min(1,q)*Math.PI)*-.35;p.lk=-.3;p.jaw=sin(T*14)*.12+.1;if(!a.ate&&q>.5){a.ate=1;h.n.food=cl(h.n.food+.15,0,1);crunch();this.chirp('yum');this.tsh=.6;const[mx,my]=pMouth(p.x,p.y,ps,p.dir);puff(mx,my-40*k,8,['#5cbf55','#4aa84a'],{u:120,v:120,g:400});this.care()}}
    if(a.t>=a.d){p.act=null;a.f&&a.f()}}
+  /* Pip never stands with his feet in the tree trunk: he steps aside */
+  {const[tx,ty]=this.tree;if(p.st==='idle'&&!p.act&&Math.abs(p.x-tx)<70*k&&Math.abs(p.y-ty)<45*k)this.walkTo(tx+(p.x<tx?-150:150)*k,p.y+30*k)}
   /* Pip has ideas of its own */
   if(p.st==='idle'&&!p.act&&!ptr.size&&h.n.food<1&&T-(this.lastAct||0)>1.2&&this.it.some(o=>o.food&&!o.held&&!(o.z>0)))this.idea();
   else if(this.ready&&p.st==='idle'&&!p.act&&!ptr.size&&T-(this.lastAct||0)>(this.gap||7)&&T-(this.lt||0)>3)this.idea();
@@ -413,6 +415,7 @@ SC.home={music:null,
   /* Kiki on the ground or flying */
   const q=this.kk;if(q.st!=='perch')kiki(c,q.x,q.y,k*1.1,{dir:q.dir,fly:q.st==='fly',chirp:T<q.chirp,happy:q.happy,sad:q.sad});
   if(this.p.st!=='hide')this.drawPip(c);
+  if(this.p.st!=='hide')this.front(c);
   if(this.eyes){const e=T-this.eyes,a=e<.6?e/.6:e<3.6?1:Math.max(0,1-(e-3.6));if(e>4.6)this.eyes=0;c.globalAlpha=a*.92;c.fillStyle='#10153a';c.fillRect(0,0,VW,VH);c.globalAlpha=1}
   this.drawNest(c,1);
   /* the ball */
@@ -439,6 +442,11 @@ SC.home={music:null,
   if(n==='fern'){gsh(c,x,y+6*k,190*k,24*k);for(let i=0;i<11;i++)leaf(c,wob+x+(i-5)*30*k,y,k*1.7*(1-Math.abs(i-5)*.05),(i-5)*.17+sin(T*1.2+i)*.04)}
   if(n==='rock'){gsh(c,x,y,160*k,22*k);disc(c,x+wob,y-70*k,150*k,92*k,'#9aa2ad');disc(c,x-30*k+wob,y-100*k,96*k,46*k,'#b8bfc8');disc(c,x+60*k+wob,y-40*k,60*k,30*k,'#8a929d')}
   if(n==='bush'){gsh(c,x,y,190*k,26*k);for(let i=0;i<9;i++){const a=i/9*Math.PI,r=120*k;disc(c,wob+x+cos(a)*r*1.15,y-90*k-sin(a)*r*.75,78*k,64*k,i%2?'#3a8f45':'#47a352')}disc(c,wob+x,y-120*k,150*k,96*k,'#4fae58');disc(c,wob+x-40*k,y-160*k,80*k,40*k,'#6cc56a');for(let i=0;i<7;i++)disc(c,wob+x-120*k+hash(i+20)*240*k,y-60*k-hash(i+30)*160*k,8*k,8*k,'#ffffff')}},
+ /* anything standing nearer to us than Pip is drawn again on top, so Pip goes behind it, never across it */
+ front(c){const p=this.p,k=this.k,w=420*this.ps(),near=(x,y,hw)=>y>p.y+2&&Math.abs(p.x-x)<hw+w,S=this.spots();if(p.z>40*k&&p.st==='drag')return;
+  for(const n of['bush','rock','fern']){const[x,y,hw]=S[n];if(near(x,y,hw))this.drawSpot(c,n)}
+  {const[x,y]=this.tree;if(near(x,y,190*k))this.drawTree(c)}
+  const B=this.bo;if(B.on&&near(B.x,B.y,120*k))bo(c,B.x,B.y,k*.62,{dir:B.dir,walk:B.walk,happy:B.happy,blush:B.hide})},
  drawTree(c){const k=this.tk,[x0,y]=this.tree,x=x0;const wob=sin(T*28)*(this.tsh||0)*10*k;gsh(c,x,y,150*k,26*k);path(c,'#8a5a32',()=>{c.moveTo(x-50*k,y);c.quadraticCurveTo(x-30*k,y-300*k,x-34*k,y-520*k);c.lineTo(x+34*k,y-520*k);c.quadraticCurveTo(x+30*k,y-300*k,x+50*k,y);c.closePath()});path(c,'#6e4526',()=>{c.moveTo(x+10*k,y);c.quadraticCurveTo(x+20*k,y-300*k,x+20*k,y-520*k);c.lineTo(x+34*k,y-520*k);c.quadraticCurveTo(x+30*k,y-300*k,x+50*k,y);c.closePath()});
   stroke(c,'#8a5a32',22*k,()=>{c.moveTo(x+10*k,y-470*k);c.quadraticCurveTo(x+100*k,y-520*k,x+190*k,y-540*k)});
   /* growth marks: one for each day Pip grew */
@@ -488,7 +496,7 @@ SC.home={music:null,
   {const[x,y]=this.tree,tk=this.tk;if(hyp((p.x-x-20*tk)/1.5,p.y-(y-620*tk))<170*tk){p.tree={lx:p.x,ld:0,rev:0};return}}
   if(this.inMud(p.x,p.y)&&h.dg!==DAY()){p.dig={lx:p.x,ld:0,rev:0};if(!h.seen.dig){h.seen.dig=1;tell('dig',1)}return}
   /* the pond: hold to drink */
-  if(this.inPond(p.x,p.y,1.15)){p.pond=1;p.sw={lx:p.x,ld:0,rev:0};if(h.n.drink<.85&&P0.st==='idle')this.hold={p,t:0,f:o=>this.drinkHold(o)};return}
+  if(this.inPond(p.x,p.y,1.15)){p.pond=1;p.sw={lx:p.x,ld:0,rev:0};if(!['sleep','drag','fall','hide','door'].includes(P0.st))this.hold={p,t:0,f:o=>{if(o.t>.25||o.go)this.drinkHold(o)}};return}
   /* anything else: Pip looks, and a long press makes Pip follow your finger */
   if(p.y>this.gy+20*k&&P0.st!=='sleep'){this.gp=p;if(P0.st==='idle'&&!P0.act&&Math.abs(p.x-P0.x)>60*k)P0.dir=p.x>P0.x?1:-1}},
  move(p){const k=this.k;this.touchAt=[p.x,p.y];
@@ -500,10 +508,10 @@ SC.home={music:null,
   if(p.sw){const g=p.sw,d=Math.sign(p.x-g.lx);if(Math.abs(p.x-g.lx)>20*k){if(d&&d!==g.ld){g.ld=d;g.rev++;puff(p.x,p.y,6,['#9fd6ff','#ffffff'],{u:220,v:120,g:600,r:8});noise(.15,1400,.07);this.rip.push({x:p.x,y:p.y,t:0});puff(p.x,p.y,2,'#ffffffaa',{k:'b',r:9,v:20,u:10,dy:-80,l:1.4});if(g.rev>=3&&T>(this.splT||0)&&this.p.st==='idle'){this.splT=T+6;this.hold=null;this.splash()}}g.lx=p.x}}
   if(p.tree){const g=p.tree,d=Math.sign(p.x-g.lx);if(Math.abs(p.x-g.lx)>20*k){if(d&&d!==g.ld){g.ld=d;g.rev++;if(g.rev%2===0)this.shake()}g.lx=p.x}return}
   const o=p.it;if(o&&o.rubT){const d=Math.sign(p.x-o.lx);if(Math.abs(p.x-o.lx)>24*k){if(d&&d!==o.ld){o.ld=d;if(o.rubT(o))this.rubbed(o)}o.lx=p.x}}
-  if(p.pond&&this.hold&&this.hold.p===p){if(!this.inPond(p.x,p.y,1.6))this.hold=null}},
- up(p,tap){const k=this.k,P0=this.p,ps=this.ps();this.touchAt=[p.x,p.y];
-  if(this.gp===p){this.gp=null;if(P0.st==='follow'){P0.st='idle';P0.fp=null;return}}
-  if(this.hold&&this.hold.p===p){const o=this.hold;this.hold=null;if(P0.st==='drink'){P0.st='idle';if(h.n.drink>.85){tell('drank',1);this.care()}this.walkTo(P0.x,P0.y-60*k)}if(o.t>.4&&!p.pip)return}
+  },
+ up(p,tap){const k=this.k,P0=this.p,ps=this.ps();if(tap&&T-(p.t0||T)>.45)tap=false;this.touchAt=[p.x,p.y];
+  if(this.gp===p){this.gp=null;if(P0.st==='follow'){if(this.hold&&this.hold.p===p)this.hold=null;P0.st='idle';P0.fp=null;if(this.wade()>0){const[px,py]=this.pond;this.walkTo(P0.x,py-this.pondR[1]-30*k)}return}}
+  if(this.hold&&this.hold.p===p){const o=this.hold;this.hold=null;if(P0.st==='drink'){P0.st='idle';if(h.n.drink>.85){tell('drank',1);this.care()}}if((o.go||o.t>.4)&&!p.pip)return}
   /* the ball: throw it */
   if(p.ball){const b=this.b,H=this.bh;b.fp=null;b.st='free';b.byPip=0;const a=H[0],z=[p.x,p.y,T],dt2=Math.max(.03,z[2]-a[2]);let vx=(z[0]-a[0])/dt2,vy=(z[1]-a[1])/dt2;const sp=hyp(vx,vy),m=Math.min(1,2400*k/Math.max(1,sp));vx*=m;vy*=m;
    if(tap||sp<120*k){b.vx=rnd(-1,1)*420*k;b.vy=rnd(-.4,.4)*200*k;b.vz=520*k;if(!h.seen.ball){h.seen.ball=1;tell('ballhint',1)}else this.fact('ball',[b.x,b.y-34*k-b.z])}else{b.vx=vx*.9;b.vy=vy*.5;b.vz=360*k+Math.max(0,-vy)*.35;noise(.1,900,.06)}pop();return}
@@ -556,8 +564,8 @@ SC.home={music:null,
  fact(k,[x,y]){if(secret(k,x,y)!==false){pop();stars(x,y,6)}},
  /* ---------- looking after Pip ---------- */
  feed(o){this.it=this.it.filter(q=>q!==o);const p=this.p;p.eat=1.4;p.act=null;h.n.food=cl(h.n.food+.3,0,1);this.chirp('yum');if(!this.ateN||Math.random()<.3)tell('ate',1);this.ateN=1;this.care();crunch();if(h.n.food>=1&&!this.fullSaid){this.fullSaid=1;this.wait=T+1.5;this.wf=()=>tell('full',1)}},
- drinkHold(o){const p=this.p;if(!o.go){o.go=1;const[px,py]=this.pond,side=this.p.x<px?-1:1;this.walkTo(px+side*(this.pondR[0]*.7+60*this.k),py-this.pondR[1]-10*this.k,()=>{if(this.hold&&this.hold.p){p.st='drink';p.dir=-side}else this.walkTo(this.home[0],this.home[1])});if(!h.seen.drink){h.seen.drink=1;tell('drink',1)}}
-  if(p.st==='drink'){h.n.drink=cl(h.n.drink+dt*.25,0,1);if(Math.random()<dt*4){const[mx,my]=pMouth(p.x,p.y,this.ps(),p.dir);this.rip.push({x:mx,y:my+50*this.k,t:0});tone(900,400,.07,'sine',.05)}if(h.n.drink>=1){this.hold=null;p.st='idle';tell('drank',1);this.care();this.walkTo(this.home[0],this.home[1])}}},
+ drinkHold(o){const p=this.p,k=this.k,[px,py]=this.pond,[rx,ry]=this.pondR,f=o.p;if(!o.go){o.go=1;p.act=null;if(this.b.st==='mouth')this.b.st='free';const thirsty=h.n.drink<.97;const x=cl(f.x,px-rx*.75,px+rx*.75);if(thirsty){this.walkTo(x,py-ry-14*k,()=>{if(this.hold&&this.hold.p===f){p.st='drink';p.dir=f.x>p.x?1:-1}},1);if(!h.seen.drink){h.seen.drink=1;tell('drink',1)}}else{this.gp=f;f.t0=T;f.done=1;p.st='follow';p.fp=f;this.chirp('wee')}}
+  if(p.st==='drink'){h.n.drink=cl(h.n.drink+dt*.25,0,1);if(Math.random()<dt*4){const[mx,my]=pMouth(p.x,p.y,this.ps(),p.dir);this.rip.push({x:mx,y:my+50*k,t:0});tone(900,400,.07,'sine',.05)}if(h.n.drink>=1){tell('drank',1);this.care();this.gp=f;f.done=1;p.st='follow';p.fp=f}}},
  rubbed(o){const k=this.k;o.rub=(o.rub||0)+1;tone(700+o.rub*60,900+o.rub*60,.1,'sine',.06);puff(o.x,o.y,5,['#ffffff','#dff6ff'],{k:'b',r:10,u:40,dy:-40})},
  care(){this.cared=1;this.pet=Math.min(.15,(this.pet||0)+.03);keep()},
  bed(){const p=this.p,[x,y]=this.nest;if(p.st==='sleep')return;this.walkTo(x,y-6*this.k,()=>{p.st='sleep';p.dir=1;tell('bed',2);if(night())h.sn=DAY();this.wait=T+11;this.wf=()=>{if(p.st!=='sleep')return;p.st='idle';h.n.sleep=1;tell('wake',1);this.walkTo(this.home[0],this.home[1]);if(this.task==='sleep'){this.task=null;this.momDone()}keep()}})},
