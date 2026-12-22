@@ -4366,6 +4366,12 @@ three/build/three.module.js:
    * SPDX-License-Identifier: MIT
    *)
 */
+</script><script>/* keeps the screen on while a voice or a story is playing (and for 20 s after), so it never sleeps in the middle of listening */
+(()=>{if(!navigator.wakeLock)return;let wl=null;const A=new Set(),busy=()=>[...A].some(a=>!a.loop&&!a.paused&&!a.ended);
+const on=async()=>{try{if(!wl&&!document.hidden){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}};let t=0;
+const upd=()=>{clearTimeout(t);if(busy())on();else t=setTimeout(()=>{if(!busy()&&wl){try{wl.release()}catch(e){}wl=null}},20000)};
+const P=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(!A.has(this)){A.add(this);['playing','pause','ended'].forEach(e=>this.addEventListener(e,upd))}return P.apply(this,arguments)};
+document.addEventListener('visibilitychange',upd)})();
 </script><script>/* Test counter (web test only, never in the app). Anonymous: a random code made on this device, the world, and how far the story got. No names, nothing typed, nothing else. */
 (()=>{if(location.hostname!=='tomatosingh.github.io')return;const U='https://docs.google.com/forms/d/e/1FAIpQLSexMnJPvxtE0HXenFZimvPD4a-Fs5UaA_SXOAaxaa_pgNnJFg/formResponse';
 let id='';try{id=localStorage.getItem('pp-tid')||'';if(!id){id=Math.random().toString(36).slice(2,8);localStorage.setItem('pp-tid',id)}}catch(e){id='none'}
