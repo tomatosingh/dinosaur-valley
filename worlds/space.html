@@ -200,7 +200,10 @@ const jump=c=>{save.max=top9();save.step=first(c);keep();live=false;fin=0;sq=[];
 
 /* ---------- fingers ---------- */
 const ptr=new Map();let idle=0,hk=null,ht=0,hintN=0;
-const down=(id,x,y)=>{if(!playing||fade||!scene)return;const p={x:x/K,y:y/K,x0:x/K,y0:y/K,mv:0};ptr.set(id,p);idle=0;hint(null);scene.down&&scene.down(p)};
+/* while the storyteller is speaking a story line (or one is waiting), the scene does not take taps: no racing ahead, no lines running into each other */
+let narr=0;const locked9=()=>!fin&&(narr||sq.length>0);window.__narr=()=>locked9();
+const waitBump=()=>{try{const c=$('#cap');c&&c.animate([{scale:1},{scale:1.05},{scale:1}],{duration:240})}catch(e){}};
+const down=(id,x,y)=>{if(!playing||fade||!scene)return;if(locked9())return waitBump();const p={x:x/K,y:y/K,x0:x/K,y0:y/K,mv:0};ptr.set(id,p);idle=0;hint(null);scene.down&&scene.down(p)};
 const move=(id,x,y)=>{const p=ptr.get(id);if(!p)return;const a=x/K,b=y/K;p.mv+=hyp(a-p.x,b-p.y);p.px=p.x;p.py=p.y;p.x=a;p.y=b;idle=0;if(p.it){p.it.x=a+p.ox;p.it.y=b+p.oy}scene.move&&scene.move(p)};
 const up=id=>{const p=ptr.get(id);if(!p)return;ptr.delete(id);if(p.it)p.it.held=0;scene.up&&scene.up(p,p.mv<26)};
 const grab=(p,it,lift=0)=>{p.it=it;it.held=1;p.ox=it.x-p.x;p.oy=it.y-p.y-lift;it.y-=lift;pop()};
@@ -225,7 +228,7 @@ const upHint=()=>{if(ptr.size||sq.length||fade||fin||open9()||!playing||scene?.b
 const step=()=>{T+=dt;upTell();upMusic();upHint();shake=Math.max(0,shake-dt);
  if(fadeTo){fade+=dt*3.4;if(fade>=1){fade=1;const f=fadeTo;fadeTo=null;f()}}else if(fade>0)fade=Math.max(0,fade-dt*2.6);
  if(!scene)return;scene.up9&&scene.up9();upFx();
- if(playing){cool-=dt;if(sq.length&&cool<0&&quiet()&&!ptr.size&&!fade&&!fadeTo&&!open9()){const q=sq.shift();q.f&&q.f();if(q.t)tell(q.t);cool=.25}}};
+ if(playing){cool-=dt;if(sq.length&&cool<0&&quiet()&&!ptr.size&&!fade&&!fadeTo&&!open9()){const q=sq.shift();q.f&&q.f();if(q.t){tell(q.t);narr=1}cool=.25}if(narr&&quiet())narr=0}};
 const draw=()=>{X.setTransform(DPR*K,0,0,DPR*K,0,0);if(!scene)return;X.save();if(shake>0)X.translate(sin(T*70)*shake*9,sin(T*83)*shake*8);scene.draw(X);drawFx(X);scene.over&&scene.over(X);X.restore();if(fade>0){X.globalAlpha=fade;X.fillStyle=WORLD.fade||'#12103a';X.fillRect(0,0,VW,VH);X.globalAlpha=1}};
 let lt=0;const frame=t=>{dt=Math.min(.05,(t-lt)/1000||0);lt=t;step();draw();requestAnimationFrame(frame)};
 

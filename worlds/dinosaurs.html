@@ -357,7 +357,7 @@ const Q=[
 {c:2,ev:'ride',lin:9,say:'Lift the baby onto a big back for a ride.',h:()=>{const b=dn('baby'),o=dn('alamo');return{m:'drag',a:body(b),b:()=>toS(o.x+R.alamo.back[0]*sc(o)*o.dir*-1,o.y+R.alamo.back[1]*sc(o)-40)}}},
 {c:3,ev:'horns',lin:4,come:'tri',g:'horns',gm:'later',say:'Someone new is here. Tap three times to count the horns.',h:()=>tapOn('tri')},
 {c:3,ev:'ball',lin:5,after:'What a great game!',toy:'ball',say:'Triceratops wants to play. Throw the ball.',h:()=>({m:'drag',a:()=>toy('ball'),b:()=>[W/2,H*.5]})},
-{c:4,ev:'feed:quet',lin:5,want:'quet',come:'quet',g:'quet',toy:'meat',say:'Look up. Quetzalcoatlus is hungry. It eats meat.',h:()=>give('meat','quet')},
+{c:4,ev:'feed:quet',lin:5,want:'quet',come:'quet',g:'quet',gc:1,toy:'meat',say:'Look up. Quetzalcoatlus is hungry. It eats meat.',h:()=>give('meat','quet')},
 {c:5,ev:'dig:rex',lin:5,dig:'rex',say:'More bones. Tap the sand. Who is hiding?',h:()=>({m:'tap',a:()=>toS(mound.x,mound.y-45)})},
 {c:5,ev:'feed:rex',lin:5,want:'rex',say:'T. rex is hungry. Would it like leaves, or meat?',h:()=>give('meat','rex')},
 {c:6,ev:'dig:anky',lin:4,dig:'anky',say:'One more to find. Tap the sand and dig.',h:()=>({m:'tap',a:()=>toS(mound.x,mound.y-45)})},
@@ -375,7 +375,7 @@ const unlocked=k=>{const i=Q.findIndex(q=>q.toy===k);return save.step>=i};
 const gq=(id,mode,rc,come)=>[{f:()=>{if(come&&!dn(come))arrive(come)},t:(rc?'rc-':'gu-')+id},{f:()=>GQ.show(id,(k,ok)=>{const n=rc?[ok?'gu-rem':'gu-again','a-'+id]:mode==='later'?['gu-see']:[ok?'gu-yes':'gu-wow','a-'+id];rc?GQ.recalled(id,ok):GQ.mark(id);sq.unshift(...n.map(t=>({t})))})}];
 const begin=first=>{const q=cur();if(!q){return}if(locked(q.c)){sq.push({f:()=>setHold(true)});return}delete turn[q.say];const p=Q[save.step-1];
  if(first||!p||p.c!==q.c)sq.push({f:()=>chap(q.c),t:`Chapter ${NUM[q.c]}. ${CH[q.c]}.`});
- if(q.g&&!GQ.answered(q.g))sq.push(...gq(q.g,q.gm,0,q.come));
+ if(q.g&&!GQ.answered(q.g))sq.push(...gq(q.g,q.gm,0,q.gc&&q.come));
  sq.push({f:()=>{live=true;if(q.come&&!dn(q.come))arrive(q.come);ui();if(q.toy){const b=$(`[data-t=${q.toy}]`);b&&b.classList.add('new')}idle=0;hintN=0;live=true;{const b=dn('baby');if(b&&b.ride){b.ride=null;b.vz=200}}D.forEach(d=>{if(!d.goal?.it&&!d.held&&!d.act)d.wait=Math.min(d.wait,rnd(0,.8))})},t:q.say})};
 const setHold=v=>{hold=v;$('#nxt').hidden=!v||scene!=='valley'||!!fin;idle=0;hintN=0};
 const nextCh=()=>{if(!hold)return;if(cur()&&locked(cur().c))return openGate(1);pop();setHold(false);cool=.2;begin()};
@@ -594,7 +594,7 @@ const step=()=>{T+=dt;upHint();upAmb();upTell();shake=Math.max(0,shake-dt);if(fa
  for(const p of ptr.values())if(p.d||p.it){}
  if(camGo!=null){cam=lerp(cam,camGo,1-Math.pow(.01,dt));if(Math.abs(cam-camGo)<2)camGo=null}else if(![...ptr.values()].some(p=>p.pan)){cam+=camV*dt;camV*=Math.pow(.04,dt)}
  limit();if(game&&live&&!items.some(i=>i.k==='ball'))endGame();if(playing&&Math.random()<dt*(.3+pct()/100*2.4))puffV(1,pct()>66);if(T<lookT&&Math.random()<dt*7)puffV(1,pct()>66);
- if(fin)upFin();else if(playing){cool-=dt;if(sq.length&&cool<0&&quiet()&&!ptr.size&&!fade&&!GQ.on()&&$('#book').hidden&&$('#gate').hidden&&$('#story').hidden){const q=sq.shift();q.f&&q.f();if(q.t)tell(q.t);cool=.3}
+ if(fin)upFin();else if(playing){cool-=dt;if(sq.length&&cool<0&&quiet()&&!ptr.size&&!fade&&!GQ.on()&&$('#book').hidden&&$('#gate').hidden&&$('#story').hidden){const q=sq.shift();q.f&&q.f();if(q.t){tell(q.t);narr=1}cool=.3}if(narr&&quiet())narr=0;
   if(live&&cur()?.ev==='paint'&&painted&&!ptr.size&&!items.some(i=>i.k==='paint')&&quiet()&&(T-paintT>9||painted>=7&&T-paintT>3))ev('paint');
   if(cur()?.ev==='sleep'&&dark){slT+=dt;if(slT>3.6)ev('sleep')}else slT=0}
  if(playing&&done()&&!fin&&!dozed&&!dark&&T-t0play>600){dozed=true;setDark(true);tell('Everyone is sleepy now. Good night, dinosaurs.')}};
@@ -608,7 +608,8 @@ const setP=p=>{[p.wx,p.wy]=toW(p.x,p.y)};
 const aim=(i,p)=>{if(i.k==='ball'||i.k==='cloud')return null;const t=star(),d=hitD(i.x,i.y-i.z-20)||hitD(p.wx,p.wy);if(d)return d;const o=t&&dn(t);return o&&Math.hypot(o.x-i.x,(o.y-o.z-70*sc(o))-(i.y-i.z))<190?o:null};
 const drag=p=>{setP(p);if(p.d){const d=p.d,ny=p.wy+p.oy,r=R[d.k];const nx=p.wx+p.ox;d.vx=lerp(d.vx,(nx-d.x)/Math.max(dt,.008),.3);d.x=cl(nx,WL-40,WR+40);if(r.fly){d.z=cl(d.y-ny,-400,900)}else{d.up=lerp(d.up||0,r.baby?90:130,.2);d.y=cl(ny+d.up,Y0,Y1);d.z=Math.max(0,d.y-ny+(ny+d.up>Y1?0:0))}if(Math.abs(d.vx)>160)d.dir=Math.sign(d.vx)}
  if(p.it){const i=p.it;p.lf=Math.max(p.lf||0,cl((T-p.t)*4,0,1));const wy=p.wy-p.lf*Math.min(104,H*.14)*view.h/H;i.vx=lerp(i.vx,(p.wx-i.x)/Math.max(dt,.008),.4);i.vu=lerp(i.vu||0,((i.y-i.z)-wy)/Math.max(dt,.008),.4);i.x=p.wx;if(i.k==='cloud'){i.cy=Math.min(wy,Y1-300);i.y=Y1}else{i.y=cl(wy+20,Y0+10,Y1-6);i.z=Math.max(0,i.y-wy-20)}p.tg=aim(i,p)}};
-const down=(id,x,y,it)=>{const p={x,y,x0:x,y0:y,t:T,mv:0};ptr.set(id,p);camGo=null;idle=0;hint(null);if(scene==='dig'){const g=dig;if(g.ph)return;const b=[...g.b].reverse().find(b=>b.st===1&&Math.abs(x-b.x)<Math.max(38,b.sp.w*b.s*.55)&&Math.abs(y-b.y)<Math.max(38,b.sp.h*b.s*.55));if(b){b.st=2;p.b=b;pop()}else{p.rub=1;rub(x,y)}return}
+let narr=0;const locked9=()=>!fin&&(narr||sq.length>0);window.__narr=()=>locked9();const waitBump=()=>{try{$('#cap').animate([{scale:1},{scale:1.05},{scale:1}],{duration:240})}catch(e){}};
+const down=(id,x,y,it)=>{if(locked9()){waitBump();return}const p={x,y,x0:x,y0:y,t:T,mv:0};ptr.set(id,p);camGo=null;idle=0;hint(null);if(scene==='dig'){const g=dig;if(g.ph)return;const b=[...g.b].reverse().find(b=>b.st===1&&Math.abs(x-b.x)<Math.max(38,b.sp.w*b.s*.55)&&Math.abs(y-b.y)<Math.max(38,b.sp.h*b.s*.55));if(b){b.st=2;p.b=b;pop()}else{p.rub=1;rub(x,y)}return}
  setP(p);if(it){p.it=it;it.held=1;drag(p);return}if(!playing)return;
  if(!save.hatched&&Math.hypot(p.wx-egg.x,p.wy-egg.y+50*ES())<85*ES())return p.tap=tapEgg;
  const tapF=r=>{const f=[...flowers].sort((a,b)=>Math.hypot(a.x-p.wx,a.y-34-p.wy)-Math.hypot(b.x-p.wx,b.y-34-p.wy))[0];if(!f||Math.hypot(f.x-p.wx,f.y-34-p.wy)>r)return false;f.p=.6;pop();puff(f.x,f.y-36,7,f.c,{v:90,u:120,g:120});p.play=1;return true};
@@ -658,7 +659,7 @@ const upHint=()=>{const busy=GQ.on()||ptr.size||live&&cur()?.ev==='paint'&&paint
 /* ---------- tray, buttons ---------- */
 let pc=0;const VB={leaf:'-70 -86 140 120',meat:'-56 -78 116 104',ball:'-38 -68 76 76',cloud:'-62 -66 124 94',paint:'-42 -70 84 84'};const NAME={leaf:'Leaves',meat:'Meat',ball:'Ball',cloud:'Rain cloud',paint:'Paint'};
 const tray=()=>$('#tray').innerHTML=['leaf','cloud','ball','meat','paint'].map(k=>`<button data-t="${k}" aria-label="${NAME[k]}"><svg viewBox="${VB[k]}">${ICON[k].split('PAINT').join(PAL[pc][0])}${k==='cloud'?P('M-20 4l-5 12M2 4l-5 12M24 4l-5 12','none','stroke="#5aa7d6" stroke-width="5" stroke-linecap="round"'):''}</svg></button>`).join('');
-const spawn=(k,id,x,y)=>{if(dark)setDark(false);const old=items.filter(i=>i.k===k);if(old.length>=(k==='leaf'||k==='meat'?4:1)){const o=old[0];items.splice(items.indexOf(o),1)}const i={k,x:0,y:780,z:0,vx:0,vz:0,c:pc,cy:300,life:9};items.push(i);pop();if(k!=='leaf'&&k!=='meat')did(k);down(id,x,y,i);ptr.get(id).new=1;if(k==='paint'){pc=(pc+1)%PAL.length;setTimeout(()=>{const b=$('[data-t=paint]');if(b)b.innerHTML=`<svg viewBox="${VB.paint}">${ICON.paint.split('PAINT').join(PAL[pc][0])}</svg>`},300)}};
+const spawn=(k,id,x,y)=>{if(locked9())return waitBump();if(dark)setDark(false);const old=items.filter(i=>i.k===k);if(old.length>=(k==='leaf'||k==='meat'?4:1)){const o=old[0];items.splice(items.indexOf(o),1)}const i={k,x:0,y:780,z:0,vx:0,vz:0,c:pc,cy:300,life:9};items.push(i);pop();if(k!=='leaf'&&k!=='meat')did(k);down(id,x,y,i);ptr.get(id).new=1;if(k==='paint'){pc=(pc+1)%PAL.length;setTimeout(()=>{const b=$('[data-t=paint]');if(b)b.innerHTML=`<svg viewBox="${VB.paint}">${ICON.paint.split('PAINT').join(PAL[pc][0])}</svg>`},300)}};
 $('#tray').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-t]');if(!b)return;e.preventDefault();try{b.releasePointerCapture(e.pointerId)}catch(_){}spawn(b.dataset.t,e.pointerId,e.clientX,e.clientY)});
 $('#tray').addEventListener('keydown',e=>{const b=e.target.closest('[data-t]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();spawn(b.dataset.t,'k',W/2,H/2);up('k')}});
 const I=(s)=>`<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`;
