@@ -497,7 +497,7 @@ const specks=(c,n,al=.35,sp=5)=>{for(let i=0;i<n;i++){const q=(T*.015+hash(i+40)
 const SUB={x:200,y:200,tx:200,ty:200,d:1,lamp:0,s:1,hk:-9,sp:0};
 const subUp=()=>{const ox=SUB.x,oy=SUB.y,k=1-Math.pow(.03,dt);SUB.x=lerp(SUB.x,SUB.tx,k);SUB.y=lerp(SUB.y,SUB.ty,k);const vx=(SUB.x-ox)/Math.max(dt,.001);SUB.sp=hyp(SUB.x-ox,SUB.y-oy)/Math.max(dt,.001);if(Math.abs(vx)>40)SUB.d=vx>0?1:-1;if(Math.random()<dt*(1.5+SUB.sp/50))bub(SUB.x-SUB.d*150*SUB.s,SUB.y+rnd(-10,20),7)};
 const subHit=p=>hyp(p.x-SUB.x,p.y-SUB.y)<Math.max(150*SUB.s,80/K);
-const honk=()=>{tone(233,196,.34,'square',.06);tone(466,392,.34,'sine',.07);SUB.hk=T;for(let i=0;i<7;i++)bub(SUB.x+rnd(-40,40),SUB.y-80*SUB.s)};
+const honk=()=>{tone(233,196,.45,'square',.16);tone(466,392,.45,'sawtooth',.11);tone(699,588,.45,'sine',.15);SUB.hk=T;for(let i=0;i<7;i++)bub(SUB.x+rnd(-40,40),SUB.y-80*SUB.s)};
 const pipHead=(c,x,y,s)=>{c.save();c.translate(x,y);c.scale(s,s);c.fillStyle='#1f6b6b';c.beginPath();c.ellipse(-16,34,26,30,0,0,TAU);c.fill();c.fillStyle='#39a096';c.beginPath();c.ellipse(0,-4,30,26,0,0,TAU);c.fill();c.fillStyle='#f0684f';c.beginPath();c.moveTo(-18,-24);c.quadraticCurveTo(-8,-46,4,-28);c.quadraticCurveTo(-6,-30,-18,-24);c.fill();
  c.fillStyle='#e8e3a8';c.beginPath();c.moveTo(18,-6);c.quadraticCurveTo(52,-8,50,6);c.quadraticCurveTo(34,16,16,10);c.fill();eye(c,6,-10,8);c.restore()};
 const subDraw=(c,o={})=>{const s=SUB.s,d=SUB.d,hk=cl(1-(T-SUB.hk)/.35,0,1);c.save();c.translate(SUB.x,SUB.y+sin(T*1.7)*6);c.scale(s*d*(1+hk*.06),s*(1-hk*.05));
