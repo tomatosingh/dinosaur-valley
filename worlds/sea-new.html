@@ -633,8 +633,8 @@ draw(c){grad(c,['#2a9bd2','#1672b0','#0c4f8a','#083a6c']);c.save();c.globalCompo
 /* ---------- 4. the river in the sea: sound the horn for the dolphins, then keep Luna inside the bright stream ---------- */
 SC.stream={...base,air:{f:520,n:58,v:.45},
 enter(o){E0();this.lay();this.L={x:this.lx,y:ay(.5),ty:ay(.5)};this.v=.3;this.dist=past('ride')?1:0;this.hn=0;this.dol=past('horn')?T-9:0;this.sx=0;this.sub0(tall?.2:.14,.5,tall?.5:.42);SUB.d=1},
-lay(){this.lx=ax(tall?.56:.44);this.hw=tall?112:84;this.ls=tall?.72:.5;if(this.L)this.L.x=this.lx},
-ry(x,t){return ay(.5)+A.h*(.15+.13*this.dist)*sin(x*.0034-t*(.8+.5*this.dist))+A.h*.05*sin(x*.009+t*.6)},
+lay(){this.lx=ax(tall?.56:.44);this.hw=tall?172:124;this.ls=tall?.72:.5;if(this.L)this.L.x=this.lx},
+ry(x,t){return ay(.5)+A.h*(.13+.07*this.dist)*sin(x*.0034-t*(.6+.25*this.dist))+A.h*.05*sin(x*.009+t*.6)},
 gd(p){if(subHit(p))return false;this.L.ty=cl(p.y-100,ay(.06),ay(.94));return true},gm(p){this.L.ty=cl(p.y-100,ay(.06),ay(.94))},
 gu(p,tap){if(tap&&(!live||hold))tapF(p,this.facts())},
 subTap(){honk();if(isEv('horn')&&++this.hn>=3&&!this.dol){this.dol=T;[1568,1760,2093].forEach((f,i)=>tone(f,f*1.3,.25,'sine',.05,.5+i*.22));later(2.2,()=>ev('horn'))}else if(!live||hold)secret('sub',SUB.x,SUB.y)},
