@@ -5,7 +5,7 @@
 @font-face{font-family:Andika;src:url(../andika-400.woff2) format('woff2');font-weight:400}
 @font-face{font-family:Andika;src:url(../andika-700.woff2) format('woff2');font-weight:700}
 @font-face{font-family:Grandstander;src:url(../grandstander-800.woff2) format('woff2');font-weight:800}
-:root{--ink:#1d1a4a;--paper:#fffaf0;--card:#f3ead8;--dino:#5bb85d;--space:#4b3fb0;--home:#ff8f5e}
+:root{--ink:#1d1a4a;--paper:#fffaf0;--card:#f3ead8;--dino:#5bb85d;--space:#4b3fb0;--sea:#1689c9;--home:#ff8f5e}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 19px/1.55 Andika,sans-serif;padding:calc(env(safe-area-inset-top) + 12px) 18px calc(env(safe-area-inset-bottom) + 40px)}
 main{max-width:640px;margin:0 auto}
@@ -71,10 +71,20 @@ const W=[
 ['The floating house',['Why does everything float on the space station?','How do astronauts eat their lunch?'],'Eat a snack and imagine every crumb floating away. How would you catch them?'],
 ['Learning the song',['How did sailors use the stars?','Which animal did the stars make?'],'On a clear night, look for bright stars together, away from street lights.'],
 ['Who is sending it?',['What is Voyager, and what does it carry?','If you could send one sound into space, what would it be?'],'Record a hello message together on a phone, like the golden record.']]],
+['Under the sea','sea',[
+['The itchy shell',['How did Zip help Luna? How did Luna help Zip?','Who helps you, and who do you help?'],'Wash something together, like a toy or a muddy boot. Zip cleans Luna the same way, one patch at a time.'],
+['Lunch on the lawn',['Why did Luna have to swim up to the top?','Why isn\'t Luna following other turtles?'],'Take a big breath together and count how long you can hold it. A resting turtle can hold one breath for hours.'],
+['Which way is home?',['What did Luna do when there was only blue water all around?','How do you know the way home from the park?'],'Shut your eyes, turn around three times, and point to your front door. Were you right?'],
+['The river in the sea',['What is a current?','Why does a current help Luna?'],'Float a leaf or a paper boat in a stream, a drain or the bath, and watch the water carry it.'],
+['The curious shark',['How did Luna keep safe from the shark?','Which other animals have something hard to protect them?'],'Find things at home that protect something soft inside, like an eggshell, a helmet or a nut.'],
+['The glowing sea',['What made the water sparkle?','Why can\'t Luna be following the Sun?'],'Go into a dark room together and wait. What can you see after a minute that you couldn\'t see at first?'],
+['The nest',['Why did Luna cover her eggs with sand?','Who looks after the eggs when Luna has gone?'],'Bury a small ball in sand, soil or a bowl of rice, and smooth the top. Can anybody tell where it is?'],
+['Follow the Moon',['Why did the lamps send the babies the wrong way?','So how does Luna find her way home?'],'Hold a compass, or the compass on a phone, and turn around slowly. The needle keeps pointing the same way. Luna can feel that.']]],
 ['Pip\'s home','home',[
 ['A few minutes a day',['What did Pip want today?','How did the friend in the story feel? What would you have done?'],'Nothing is lost if your child doesn\'t visit. Pip is always happy to see them, and never gets sick or sad from being left.']]]];
 const $=document.getElementById('worlds');
-$.innerHTML=W.map(([n,k,cs])=>`<h2><i style="background:var(--${k})"></i>${n}</h2>`+cs.map(([t,q,tr],i)=>`<details><summary><span>${k==='home'?'':`<small>Chapter ${i+1}</small>`}${t}</span></summary><div class="in"><p>Ask</p><ul>${q.map(x=>`<li>${x}</li>`).join('')}</ul><p class="try"><b>Try at home</b>${tr}</p></div></details>`).join('')).join('');
+/* Under the sea shows here once it has been opened on this device (it is still locked on the test link) */let seaOn=false;try{seaOn=Object.keys(localStorage).some(k=>k.includes('worlds-sea4'))}catch(e){}
+$.innerHTML=W.filter(w=>w[1]!=='sea'||seaOn).map(([n,k,cs])=>`<h2><i style="background:var(--${k})"></i>${n}</h2>`+cs.map(([t,q,tr],i)=>`<details><summary><span>${k==='home'?'':`<small>Chapter ${i+1}</small>`}${t}</span></summary><div class="in"><p>Ask</p><ul>${q.map(x=>`<li>${x}</li>`).join('')}</ul><p class="try"><b>Try at home</b>${tr}</p></div></details>`).join('')).join('');
 </script>
 <script>/* Test counter (web test only, never in the app). Anonymous: a random code made on this device, which page, what happened, how far the story got, how long it was played, and whether it is a phone or a tablet. No names, nothing typed, no location. */
 (()=>{if(location.hostname!=='tomatosingh.github.io')return;const U='https://docs.google.com/forms/d/e/1FAIpQLSexMnJPvxtE0HXenFZimvPD4a-Fs5UaA_SXOAaxaa_pgNnJFg/formResponse';
