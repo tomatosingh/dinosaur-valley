@@ -920,11 +920,20 @@ const on=async()=>{try{if(!wl&&!document.hidden){wl=await navigator.wakeLock.req
 const upd=()=>{clearTimeout(t);if(busy())on();else t=setTimeout(()=>{if(!busy()&&wl){try{wl.release()}catch(e){}wl=null}},20000)};
 const P=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(!A.has(this)){A.add(this);['playing','pause','ended'].forEach(e=>this.addEventListener(e,upd))}return P.apply(this,arguments)};
 document.addEventListener('visibilitychange',upd)})();
-</script><script>/* Test counter (web test only, never in the app). Anonymous: a random code made on this device, the world, and how far the story got. No names, nothing typed, nothing else. */
+</script><script>/* Test counter (web test only, never in the app). Anonymous: a random code made on this device, which page, what happened, how far the story got, how long it was played, and whether it is a phone or a tablet. No names, nothing typed, no location. */
 (()=>{if(location.hostname!=='tomatosingh.github.io')return;const U='https://docs.google.com/forms/d/e/1FAIpQLSexMnJPvxtE0HXenFZimvPD4a-Fs5UaA_SXOAaxaa_pgNnJFg/formResponse';
-let id='';try{id=localStorage.getItem('pp-tid')||'';if(!id){id=Math.random().toString(36).slice(2,8);localStorage.setItem('pp-tid',id)}}catch(e){id='none'}
-const W=document.title,sent={},send=(ev,pc)=>{if(sent[ev])return;sent[ev]=1;try{fetch(U,{method:'POST',mode:'no-cors',body:new URLSearchParams({'entry.1784459877':id,'entry.290884631':W,'entry.1852284633':ev,'entry.552765590':String(pc)})}).catch(()=>{})}catch(e){}};
+const G=k=>{try{return localStorage.getItem(k)}catch(e){return null}},P=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},now=Date.now();
+let id=G('pp-tid');if(!id){id=Math.random().toString(36).slice(2,8);P('pp-tid',id)}
+let t0=+G('pp-t0');if(!t0){t0=now;P('pp-t0',t0)}let vn=+G('pp-tv')||0;if(now-(+G('pp-tl')||0)>18e5){vn++;P('pp-tv',vn)}P('pp-tl',now);
+const ses=Math.random().toString(36).slice(2,6),W=document.title,sent={},tch=navigator.maxTouchPoints>0,sm=Math.min(screen.width,screen.height),dev=()=>(!tch?'computer':sm<600?'phone':'tablet')+(tch?(innerHeight>=innerWidth?' upright':' sideways'):'');
+let act=0,last=document.hidden?0:performance.now();const secs=()=>Math.round((act+(last?performance.now()-last:0))/1000);
 const pct=()=>{const b=document.querySelector('#pct b');return b?parseInt(b.textContent)||0:0};
-document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#go'))send('opened',pct())},true);
-setInterval(()=>{const p=pct();for(const m of[25,50,75,100])if(p>=m&&sent.opened)send('reached '+m+'%',p)},5000)})();
+const body=ev=>new URLSearchParams({'entry.1784459877':id,'entry.290884631':W,'entry.1852284633':ev,'entry.552765590':pct()+'% | '+secs()+'s | visit '+vn+' | day '+(1+Math.floor((Date.now()-t0)/864e5))+' | '+dev()+' | '+ses});
+const send=(ev,again)=>{if(sent[ev]&&!again)return;sent[ev]=1;P('pp-tl',Date.now());try{fetch(U,{method:'POST',mode:'no-cors',body:body(ev),keepalive:true}).catch(()=>{})}catch(e){}};
+send('visit');
+document.addEventListener('click',e=>{const c=q=>e.target.closest&&e.target.closest(q),nm=()=>((document.querySelector('#name')||{}).textContent||'').trim();
+ if(c('#go'))send('opened');else if(c('#play'))send((c('#play').classList.contains('lock')?'locked world tapped: ':'world picked: ')+nm(),1);else if(c('#homeb'))send('Pip home picked',1);else if(c('#grownb'))send('grown-ups tapped');else if(c('#bookb'))send('stories opened');else if(c('[data-tale],#book [data-t]'))send('story started',1);else if(c('#mapb'))send('back to planet');else if(c('a[href*="forms"]'))send('feedback form tapped')},true);
+let lp=0;setInterval(()=>{const p=pct();if(sent.opened&&p>lp){lp=p;send(p>=100?'finished':'progress '+p+'%')}},4000);
+let ll=-99;const leave=()=>{const s=secs();if(s-ll<10)return;ll=s;try{navigator.sendBeacon?navigator.sendBeacon(U,body('left')):send('left',1)}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(last){act+=performance.now()-last;last=0}leave()}else last=performance.now()});addEventListener('pagehide',leave)})();
 </script></body></html>
