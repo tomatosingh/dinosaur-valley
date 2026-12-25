@@ -525,7 +525,7 @@ const fronds=c=>{for(const[x0,dir]of[[-14,1],[VW+14,-1]])for(let i=0;i<3;i++){co
 const SB={};const sfxLoad=()=>{if(!ac||SB._)return;SB._=1;for(const k in SFX){const b=Uint8Array.from(atob(SFX[k]),ch=>ch.charCodeAt(0)).buffer;ac.decodeAudioData(b,x=>SB[k]=x,()=>{})}};
 const sfx=(k,v=1,d=0)=>{if(!sound||!ac)return;sfxLoad();const b=SB[k];if(!b)return;const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=v;s.buffer=b;s.connect(g).connect(ac.destination);s.start(ac.currentTime+d)};
 const AMB={k:null,src:null,g:null};
-const jsnd=t=>{if(!ac)return;sfxLoad();const k=t===4?'night':'day',b=SB[k];if(AMB.k!==k&&b){if(AMB.src){try{AMB.src.stop()}catch(e){}}const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g).connect(ac.destination);s.start();AMB.k=k;AMB.src=s;AMB.g=g}if(AMB.g){const v=sound&&playing&&$('#tale').hidden?(now()<talk?.2:.7):0;AMB.g.gain.value+=(v-AMB.g.gain.value)*Math.min(1,dt*3)}};
+const jsnd=t=>{if(!ac)return;sfxLoad();const k=t===4?'night':'day',b=SB[k];if(AMB.k!==k&&b){if(AMB.src){try{AMB.src.stop()}catch(e){}}const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;g.gain.value=0;s.connect(g).connect(ac.destination);s.start();AMB.k=k;AMB.src=s;AMB.g=g}if(AMB.g){const v=sound&&playing&&$('#tale').hidden?(now()<talk+400||sq.length?.05:.3):0;AMB.g.gain.value+=(v-AMB.g.gain.value)*Math.min(1,dt*3)}};
 const moonJ=(c,x,y,r)=>{haze(c,x,y,r*4.5,'210,225,255',.35);disc(c,x,y,r,r,'#f4f1dc');disc(c,x-r*.3,y-r*.2,r*.2,r*.2,'#dcd8be');disc(c,x+r*.25,y+r*.3,r*.26,r*.26,'#dcd8be');disc(c,x+r*.3,y-r*.4,r*.12,r*.12,'#dcd8be')};
 
 /* ---------- Pip's little hot-air balloon: the child flies it everywhere. It has a bell and a lantern ---------- */
